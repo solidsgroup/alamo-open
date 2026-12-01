@@ -63,9 +63,9 @@ Expression::FillBoundary (amrex::BaseFab<Set::Scalar> &a_in,
                 else if(BCUtil::IsNeumann(bc_type_xlo))
                     in(i,j,k,n) = in(i-glevel[0],j,k,n) - bc_func_xlo(x,y,z,t)*DX[0];
                 else if(BCUtil::IsReflectEven(bc_type_xlo))
-                    in(i,j,k,n) = in(1-glevel[0],j,k,n);
+                    in(i,j,k,n) = in(lo.x-glevel[0]-1,j,k,n);
                 else if(BCUtil::IsReflectOdd(bc_type_xlo))
-                    in(i,j,k,n) = -in(1-glevel[0],j,k,n);
+                    in(i,j,k,n) = -in(lo.x-glevel[0]-1,j,k,n);
                 else if(BCUtil::IsPeriodic(bc_type_xlo)) {}
                 else
                     Util::Abort(INFO, "Incorrect boundary conditions");
@@ -77,9 +77,9 @@ Expression::FillBoundary (amrex::BaseFab<Set::Scalar> &a_in,
                 else if(BCUtil::IsNeumann(bc_type_xhi))
                     in(i,j,k,n) = in(i-glevel[0],j,k,n) - bc_func_xhi(x,y,z,t)*DX[0];
                 else if(BCUtil::IsReflectEven(bc_type_xhi))
-                    in(i,j,k,n) = in(hi.x-glevel[0],j,k,n);
+                    in(i,j,k,n) = in(hi.x-glevel[0]+1,j,k,n);
                 else if(BCUtil::IsReflectOdd(bc_type_xhi))
-                    in(i,j,k,n) = -in(hi.x-glevel[0],j,k,n);
+                    in(i,j,k,n) = -in(hi.x-glevel[0]+1,j,k,n);
                 else if(BCUtil::IsPeriodic(bc_type_xhi)) {}
                 else
                     Util::Abort(INFO, "Incorrect boundary conditions");
@@ -91,9 +91,9 @@ Expression::FillBoundary (amrex::BaseFab<Set::Scalar> &a_in,
                 else if (BCUtil::IsNeumann(bc_type_ylo))
                     in(i,j,k,n) = in(i,j-glevel[1],k,n) - bc_func_ylo(x,y,z,t)*DX[1];
                 else if (BCUtil::IsReflectEven(bc_type_ylo))
-                    in(i,j,k,n) = in(i,j-glevel[1],k,n);
+                    in(i,j,k,n) = in(i,lo.y-glevel[1]-1,k,n);
                 else if (BCUtil::IsReflectOdd(bc_type_ylo))
-                    in(i,j,k,n) = -in(i,j-glevel[1],k,n);
+                    in(i,j,k,n) = -in(i,lo.y-glevel[1]-1,k,n);
                 else if(BCUtil::IsPeriodic(bc_type_ylo)) {}
                 else
                     Util::Abort(INFO, "Incorrect boundary conditions");
@@ -105,9 +105,9 @@ Expression::FillBoundary (amrex::BaseFab<Set::Scalar> &a_in,
                 else if (BCUtil::IsNeumann(bc_type_yhi))
                     in(i,j,k,n) = in(i,j-glevel[1],k,n) - bc_func_yhi(x,y,z,t)*DX[1];
                 else if (BCUtil::IsReflectEven(bc_type_yhi))
-                    in(i,j,k,n) = in(i,hi.y-glevel[1],k,n);
+                    in(i,j,k,n) = in(i,hi.y-glevel[1]+1,k,n);
                 else if (BCUtil::IsReflectOdd(bc_type_yhi))
-                    in(i,j,k,n) = -in(i,hi.y-glevel[1],k,n);
+                    in(i,j,k,n) = -in(i,hi.y-glevel[1]+1,k,n);
                 else if(BCUtil::IsPeriodic(bc_type_yhi)) {}
                 else
                     Util::Abort(INFO, "Incorrect boundary conditions");
@@ -120,9 +120,9 @@ Expression::FillBoundary (amrex::BaseFab<Set::Scalar> &a_in,
                 else if (BCUtil::IsNeumann(bc_type_zlo))
                     in(i,j,k,n) = in(i,j,k-glevel[2],n) - bc_func_zlo(x,y,z,t)*DX[2];
                 else if (BCUtil::IsReflectEven(bc_type_zlo))
-                    in(i,j,k,n) = in(i,j,1-glevel[2],n);
+                    in(i,j,k,n) = in(i,j,lo.z-glevel[2]-1,n);
                 else if (BCUtil::IsReflectOdd(bc_type_zlo))
-                    in(i,j,k,n) = -in(i,j,1-glevel[2],n);
+                    in(i,j,k,n) = -in(i,j,lo.z-glevel[2]-1,n);
                 else if(BCUtil::IsPeriodic(bc_type_zlo)) {}
                 else Util::Abort(INFO, "Incorrect boundary conditions");
             }
@@ -133,9 +133,9 @@ Expression::FillBoundary (amrex::BaseFab<Set::Scalar> &a_in,
                 else if(BCUtil::IsNeumann(bc_type_zhi))
                     in(i,j,k,n) = in(i,j,k-glevel[2],n) - bc_func_zhi(x,y,z,t)*DX[2];
                 else if(BCUtil::IsReflectEven(bc_type_zhi))
-                    in(i,j,k,n) = in(i,j,hi.z-glevel[2],n);
+                    in(i,j,k,n) = in(i,j,hi.z-glevel[2]+1,n);
                 else if(BCUtil::IsReflectOdd(bc_type_zhi))
-                    in(i,j,k,n) = -in(i,j,hi.z-glevel[2],n);
+                    in(i,j,k,n) = -in(i,j,hi.z-glevel[2]+1,n);
                 else if(BCUtil::IsPeriodic(bc_type_zhi)) {}
                 else Util::Abort(INFO, "Incorrect boundary conditions");
             }
