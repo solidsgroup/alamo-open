@@ -5,14 +5,14 @@
    </p>
 
    <p align="center">
-       <a href="https://github.com/solidsgroup/alamo-open/actions/workflows/linux.yml"><img src="https://github.com/solidsgroup/alamo-open/actions/workflows/linux.yml/badge.svg?branch=master"></a>
-       <a href="https://github.com/solidsgroup/alamo-open/actions/workflows/coverage.yml"><img src="https://github.com/solidsgroup/alamo-open/actions/workflows/coverage.yml/badge.svg?branch=master"></a>
-       <a href="https://github.com/solidsgroup/alamo-open/tree/master"><img src="https://img.shields.io/github/last-commit/solidsgroup/alamo-open/master.svg?label=last%20commit%20%28master%29"></a>
-       <a href="https://github.com/solidsgroup/alamo-open/graphs/contributors"><img src="https://img.shields.io/github/contributors/solidsgroup/alamo-open.svg"></a>
-       <a href="https://github.com/solidsgroup/alamo-open/pulls"><img src="https://img.shields.io/github/issues-pr/solidsgroup/alamo-open.svg"></a>
-       <a href="https://github.com/solidsgroup/alamo-open/issues"><img src="https://img.shields.io/github/issues/solidsgroup/alamo-open.svg"></a>
-       <a href="https://doi.org/10.5281/zenodo.15792528"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.15792528.svg"></a>
-       <a href="https://joss.theoj.org/papers/43ba1a1a4b86a557f2c74b9f2296a0f4"><img src="https://joss.theoj.org/papers/43ba1a1a4b86a557f2c74b9f2296a0f4/status.svg"></a>
+       <a href="https://github.com/solidsgroup/alamo-open/actions/workflows/linux.yml"><img src="https://github.com/solidsgroup/alamo-open/actions/workflows/linux.yml/badge.svg?branch=master" alt="Linux build"></a>
+       <a href="https://github.com/solidsgroup/alamo-open/actions/workflows/coverage.yml"><img src="https://github.com/solidsgroup/alamo-open/actions/workflows/coverage.yml/badge.svg?branch=master" alt="Code coverage"></a>
+       <a href="https://github.com/solidsgroup/alamo-open/commits/master"><img src="https://img.shields.io/github/last-commit/solidsgroup/alamo-open?branch=master&label=last%20commit%20%28master%29" alt="Last commit"></a>
+       <a href="https://github.com/solidsgroup/alamo-open/graphs/contributors"><img src="https://img.shields.io/github/contributors/solidsgroup/alamo-open" alt="Contributors"></a>
+       <a href="https://github.com/solidsgroup/alamo-open/pulls"><img src="https://img.shields.io/github/issues-pr/solidsgroup/alamo-open" alt="Pull requests"></a>
+       <a href="https://github.com/solidsgroup/alamo-open/issues"><img src="https://img.shields.io/github/issues/solidsgroup/alamo-open" alt="Issues"></a>
+       <a href="https://doi.org/10.5281/zenodo.15792528"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.15792528.svg" alt="DOI"></a>
+       <a href="https://joss.theoj.org/papers/43ba1a1a4b86a557f2c74b9f2296a0f4"><img src="https://joss.theoj.org/papers/43ba1a1a4b86a557f2c74b9f2296a0f4/status.svg" alt="JOSS status"></a>
    </p>
 
 .. getting-started:
@@ -34,14 +34,14 @@ Download alamo using git:
 
 .. code-block::
 
-    git clone git@github.com:solidsgroup/alamo.git
+    git clone git@github.com:solidsgroup/alamo-open.git
     
 If you do not have a Github account and/or you have not uploaded your public SSH key, this will probably throw an error.
 You can download alamo using HTTPS instead,
 
 .. code-block::
     
-    https://github.com/solidsuccs/alamo.git 
+    git clone https://github.com/solidsgroup/alamo-open.git
 
 Note, that you will not be able to push anything using HTTPS authentication.
 The :code:`master` branch is the most stable and is what is checked out by default.
@@ -192,3 +192,4 @@ To acknowledge alamo in your publications, please cite the following article.
       journal={Journal of Open Source Software},
       year={2025}
     }
+
