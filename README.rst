@@ -6,8 +6,8 @@
 
    <p align="center">
        <a href="https://github.com/solidsgroup/alamo-open/actions/workflows/linux.yml"><img src="https://github.com/solidsgroup/alamo-open/actions/workflows/linux.yml/badge.svg?branch=master" alt="Linux build"></a>
-       <a href="https://github.com/solidsgroup/alamo-open/actions/workflows/coverage.yml"><img src="https://github.com/solidsgroup/alamo-open/actions/workflows/coverage.yml/badge.svg?branch=master" alt="Code coverage"></a>
-       <a href="https://github.com/solidsgroup/alamo-open/commits/master"><img src="https://img.shields.io/github/last-commit/solidsgroup/alamo-open?branch=master&label=last%20commit%20%28master%29" alt="Last commit"></a>
+       <a href="https://github.com/solidsgroup/alamo-open/actions/workflows/coverage.yml"><img src="https://github.com/solidsgroup/alamo-open/actions/workflows/coverage.yml/badge.svg?branch=master" alt="Code coverage (master)"></a>
+       <a href="https://github.com/solidsgroup/alamo-open/commits/master"><img src="https://img.shields.io/github/last-commit/solidsgroup/alamo-open/master?label=last%20commit%20%28master%29" alt="Last commit (master)"></a>
        <a href="https://github.com/solidsgroup/alamo-open/graphs/contributors"><img src="https://img.shields.io/github/contributors/solidsgroup/alamo-open" alt="Contributors"></a>
        <a href="https://github.com/solidsgroup/alamo-open/pulls"><img src="https://img.shields.io/github/issues-pr/solidsgroup/alamo-open" alt="Pull requests"></a>
        <a href="https://github.com/solidsgroup/alamo-open/issues"><img src="https://img.shields.io/github/issues/solidsgroup/alamo-open" alt="Issues"></a>
@@ -30,28 +30,27 @@ adaptive mesh refinement.
 Downloading Alamo
 -----------------
 
-Download alamo using git:
+Copy the HTTPS or SSH clone URL from the **Code** menu of the repository
+you are viewing. Replace :code:`REPOSITORY_URL` below with that URL:
 
 .. code-block::
 
-    git clone git@github.com:solidsgroup/alamo-open.git
-    
-If you do not have a Github account and/or you have not uploaded your public SSH key, this will probably throw an error.
-You can download alamo using HTTPS instead,
+    git clone REPOSITORY_URL alamo
+    cd alamo
 
-.. code-block::
-    
-    git clone https://github.com/solidsgroup/alamo-open.git
+The explicit destination directory :code:`alamo` keeps these instructions the
+same regardless of the repository name. HTTPS allows cloning a public repository
+without signing in; SSH requires a configured SSH key. Private repositories
+require authorized access with either protocol.
 
-Note, that you will not be able to push anything using HTTPS authentication.
-The :code:`master` branch is the most stable and is what is checked out by default.
-The :code:`develompent` branch is generally stable, and includes the latest functionality.
-To switch to :code:`development`, in the alamo directory,
+The :code:`master` branch contains the stable code. Additional development
+branches may be available in the repository you cloned; the public distribution
+contains only :code:`master`. Contributors should use the branch and pull-request
+target agreed upon with the maintainers.
 
-.. code-block::
-    
-    git checkout development
-    
+Use the repository's **Actions**, **Issues**, and **Pull requests** tabs for
+its CI results and discussions.
+
 Installing dependencies
 -----------------------
 
@@ -160,7 +159,7 @@ Upon successful compilation, run tests by
 
 This will run the unit tests and regression tests for all compiled production versions of Alamo.
 If you have only run in 2D, only 2D tests will be generated.
-If you are a developer and you are preparing to merge your branch into :code:`development`, you should perform a complete test via
+Before submitting changes for review, perform a complete test in both dimensions:
 
 .. code-block::
 
@@ -192,4 +191,3 @@ To acknowledge alamo in your publications, please cite the following article.
       journal={Journal of Open Source Software},
       year={2025}
     }
-
