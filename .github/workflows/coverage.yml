@@ -5,14 +5,14 @@ name: Coverage
   push:
     branches:
       - development
+      - master
   pull_request:
     branches:
       - development
+      - master
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 jobs:
   test-coverage:
@@ -51,17 +51,8 @@ jobs:
           path: ./cov
       - name: Generate Documentation
         run: make docs
-      - name: Compile GitHub Pages
-        run: make githubpages
-      - name: Upload GitHub Pages Artifact
-        uses: actions/upload-pages-artifact@v3
+      - name: Upload Documentation
+        uses: actions/upload-artifact@v4
         with:
-          path: githubpages
-  deploy-documentation:
-    name: Deploy Documentation
-    needs: test-coverage
-    if: ${{ github.ref == 'refs/heads/development' }}
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Deploy Documentation
-        uses: actions/deploy-pages@v4
+          name: documentation
+          path: docs/build/html

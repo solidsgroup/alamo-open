@@ -25,7 +25,7 @@ models, and algorithms that enable it to solve solid-mechanics problems (coupled
 physical behavior such as fluid flow or thermal diffusion) using the power of block-structured
 adaptive mesh refinement.
 
-`Alamo documentation <https://solidsgroup.github.io/alamo/docs/>`_
+`Alamo documentation <https://solidsgroup.github.io/alamo-open/docs/>`_
 
 Downloading Alamo
 -----------------
@@ -56,7 +56,7 @@ Installing dependencies
 
 Alamo is routinely run and tested on Ubuntu and MacOS.
 You can use the
-`System Install Scripts <https://solidsgroup.github.io/alamo/docs/GettingStarted.html#system-install-scripts>`_
+`System Install Scripts <https://solidsgroup.github.io/alamo-open/docs/GettingStarted.html#system-install-scripts>`_
 to install all necessary dependencies for your system.
 
 Setting default MPI
@@ -172,10 +172,11 @@ Before submitting changes for review, perform a complete test in both dimensions
 Regression Testing
 ------------------
 
-Alamo contains several `Regression Tests <https://solidsgroup.github.io/alamo/docs/Tests.html>`_ that are routinely tested
+Alamo contains several `Regression Tests <https://solidsgroup.github.io/alamo-open/docs/Tests.html>`_ that are routinely tested
 and checked with CI.
 These are checked for `Performance <https://lookerstudio.google.com/s/id-e_zDzO8w>`_ 
-and `Code Coverage <https://solidsgroup.github.io/alamo/cov/>`_
+and `Code Coverage <https://github.com/solidsgroup/alamo-open/actions/workflows/coverage.yml>`_.
+Coverage reports are available as artifacts on the workflow runs.
 
 
 Citing Alamo 
