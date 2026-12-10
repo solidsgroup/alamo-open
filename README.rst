@@ -175,8 +175,9 @@ Regression Testing
 Alamo contains several `Regression Tests <https://solidsgroup.github.io/alamo-open/docs/Tests.html>`_ that are routinely tested
 and checked with CI.
 These are checked for `Performance <https://lookerstudio.google.com/s/id-e_zDzO8w>`_ 
-and `Code Coverage <https://github.com/solidsgroup/alamo-open/actions/workflows/coverage.yml>`_.
-Coverage reports are available as artifacts on the workflow runs.
+and `Code Coverage <https://solidsgroup.github.io/alamo-open/cov/>`_.
+Documentation and coverage are published together from :code:`alamo-open/master`.
+Coverage reports are also available as artifacts on the workflow runs.
 
 
 Citing Alamo 

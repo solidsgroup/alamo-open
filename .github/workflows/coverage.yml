@@ -2,6 +2,7 @@
 name: Coverage
 
 "on":
+  workflow_dispatch:
   push:
     branches:
       - development
@@ -14,6 +15,10 @@ name: Coverage
 permissions:
   contents: read
 
+concurrency:
+  group: coverage-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   test-coverage:
     name: Run Regression Test Suite & Build Documentation
@@ -24,16 +29,12 @@ jobs:
       - name: Install Dependencies
         run: bash .github/workflows/dependencies-ubuntu-24.04.sh
       - name: Configure (2D)
-        continue-on-error: true
         run: ./configure --dim=2 --coverage --comp=g++
       - name: Build (2D)
-        continue-on-error: true
         run: make
       - name: Configure (3D)
-        continue-on-error: true
         run: ./configure --dim=3 --coverage --comp=g++
       - name: Build (3D)
-        continue-on-error: true
         run: make
       - name: Regression Tests & Coverage (2D/3D)
         continue-on-error: true
@@ -56,3 +57,39 @@ jobs:
         with:
           name: documentation
           path: docs/build/html
+      - name: Assemble public documentation and coverage
+        if: github.repository == 'solidsgroup/alamo-open' && github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+        run: |
+          test -s docs/build/html/index.html
+          test -s cov/index.html
+          mkdir -p _site/docs _site/cov
+          cp -a docs/build/html/. _site/docs/
+          cp -a cov/. _site/cov/
+          touch _site/.nojekyll
+          cat > _site/index.html <<'HTML'
+          <!doctype html>
+          <html lang="en"><head><meta charset="utf-8">
+          <meta http-equiv="refresh" content="0; url=docs/">
+          <title>Alamo documentation and coverage</title></head>
+          <body><a href="docs/">Documentation</a> · <a href="cov/">Coverage</a></body></html>
+          HTML
+      - name: Upload combined public site
+        if: github.repository == 'solidsgroup/alamo-open' && github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    if: github.repository == 'solidsgroup/alamo-open' && github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    needs: test-coverage
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy documentation and coverage together
+        id: deployment
+        uses: actions/deploy-pages@v4
