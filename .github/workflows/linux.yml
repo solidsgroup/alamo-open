@@ -40,6 +40,15 @@ jobs:
           fi
           echo "skip=$skip" >> "$GITHUB_OUTPUT"
 
+  git-patch-check:
+    needs: pr-check
+    if: needs.pr-check.outputs.skip != 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check Git patches
+        run: bash .github/workflows/check-git-patches.sh
+
   style-check:
     needs: pr-check
     if: needs.pr-check.outputs.skip != 'true'
