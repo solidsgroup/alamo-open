@@ -208,12 +208,12 @@ docs/build/html/index.html: input-builders $(shell find docs/source/ -type f) RE
 	@printf "$(B_ON)$(FG_MAGENTA)DOCS$(RESET) Generating sphinx\n" 	
 	@make -C docs html SKIP_DOXYGEN=1 # > /dev/null
 
-input-builders: $(shell find bin -maxdepth 1 -type f -executable -print 2>/dev/null) \
+input-builders: $(shell find bin -maxdepth 1 -type f -exec test -x {} \; -print 2>/dev/null) \
 		scripts/builder/annotate.py scripts/builder/check.py \
 		scripts/builder/reference.py scripts/builder/render.py \
 		scripts/builder/template.html
 	@set -e; \
-	executables=$$(find bin -maxdepth 1 -type f -executable -print | sort); \
+	executables=$$(find bin -maxdepth 1 -type f -exec test -x {} \; -print | sort); \
 	if [ -z "$$executables" ]; then \
 		echo "No executables found in bin; build Alamo before generating input builders."; \
 		exit 1; \
