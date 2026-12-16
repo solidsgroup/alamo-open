@@ -4,6 +4,7 @@
 #include "Util/Util.H"
 #include "IO/FileNameParse.H"
 
+#include "Test/BC/Reflection.H"
 #include "Test/Numeric/Stencil.H"
 #include "Test/Set/Matrix4.H"
 
@@ -134,6 +135,7 @@ int main (int argc, char* argv[])
     {
         int subfailed = 0;
         subfailed += Util::Test::SubMessage("Equivalence", UnitTest::Equivalence(1));
+        subfailed += Util::Test::SubMessage("BC reflection", Test::BC::Reflection());
         failed += subfailed;
     }
 
