@@ -2,7 +2,9 @@
 
 #include "Set/Matrix4.H"
 #include "Util/Util.H"
+#include "IO/FileNameParse.H"
 
+#include "Test/BC/Reflection.H"
 #include "Test/Numeric/Stencil.H"
 #include "Test/Set/Matrix4.H"
 
@@ -98,6 +100,8 @@ int main (int argc, char* argv[])
         subfailed += Util::Test::SubMessage("2-2-0",test.Derivative<2,2,0>(0));
         subfailed += Util::Test::SubMessage("4-0-0",test.Derivative<4,0,0>(0));
         subfailed += Util::Test::SubMessage("0-4-0",test.Derivative<0,4,0>(0));
+        subfailed += Util::Test::SubMessage("face gradient",
+            Test::Numeric::FaceGradient());
 #if AMREX_SPACEDIM>2
         // first order
         subfailed += Util::Test::SubMessage("0-0-1",test.Derivative<0,0,1>(0));
@@ -131,6 +135,7 @@ int main (int argc, char* argv[])
     {
         int subfailed = 0;
         subfailed += Util::Test::SubMessage("Equivalence", UnitTest::Equivalence(1));
+        subfailed += Util::Test::SubMessage("BC reflection", Test::BC::Reflection());
         failed += subfailed;
     }
 

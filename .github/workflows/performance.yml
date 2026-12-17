@@ -9,12 +9,18 @@ permissions:
   pages: write
   id-token: write
 
+# Newer pushes cancel older runs, except on master/development: each of
+# their commits gets its own group so every one is tested.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}${{ (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/development') && format('-{0}', github.run_id) || '' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' && github.ref != 'refs/heads/development' }}
+
 jobs:
   scooter:
     name: scooter
     runs-on: scooter
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: configure 2d
       continue-on-error: true
       run: ./configure --dim=2 --comp=g++
@@ -52,7 +58,7 @@ jobs:
         fi
     - name: upload report
       if: always()
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: scoter
         path: scoter

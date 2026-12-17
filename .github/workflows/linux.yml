@@ -11,18 +11,59 @@ on:
 permissions:
   contents: read
 
+# Newer pushes cancel older runs, except on master/development: each of
+# their commits gets its own group so every one is tested.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}${{ (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/development') && format('-{0}', github.run_id) || '' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' && github.ref != 'refs/heads/development' }}
+
 jobs:
-  style-check:
+  # Skip push runs for branches with an open PR into development or master;
+  # the pull_request run tests those commits instead.
+  pr-check:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      skip: ${{ steps.check.outputs.skip }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          skip=false
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_NAME" != master && "$GITHUB_REF_NAME" != development ]]; then
+            n=$(gh pr list -R "$GITHUB_REPOSITORY" --head "$GITHUB_REF_NAME" --state open \
+                  --json isCrossRepository,baseRefName \
+                  --jq 'map(select((.isCrossRepository | not) and (.baseRefName == "development" or .baseRefName == "master"))) | length')
+            if (( n > 0 )); then skip=true; fi
+          fi
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
+
+  git-patch-check:
+    needs: pr-check
+    if: needs.pr-check.outputs.skip != 'true'
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - name: Check Git patches
+        run: bash .github/workflows/check-git-patches.sh
+
+  style-check:
+    needs: pr-check
+    if: needs.pr-check.outputs.skip != 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
       - name: Tabs
         run: .github/workflows/style/check_tabs.py
 
   editorconfig-compliance:
+    needs: pr-check
+    if: needs.pr-check.outputs.skip != 'true'
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: update aptitude
         run: sudo apt update
       - name: installing npm
@@ -32,15 +73,19 @@ jobs:
       - name: EditorConfigCompliance
         run: eclint check src/
   documentation-check:
+    needs: pr-check
+    if: needs.pr-check.outputs.skip != 'true'
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: checking documentation coverage
         run: python3 scripts/checkdoc.py
   build-docs:
+    needs: pr-check
+    if: needs.pr-check.outputs.skip != 'true'
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: installing preliminaries
         run: bash .github/workflows/dependencies-ubuntu-24.04.sh
       - name: make
@@ -49,7 +94,7 @@ jobs:
       - name: upload documentation
         if: always()
         id: upload_report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: documentation
           path: docs/build/html
@@ -62,19 +107,21 @@ jobs:
           echo "[⬇️ Click here to download](${{ steps.upload_report.outputs.artifact-url }})" >> $GITHUB_STEP_SUMMARY
 
   test-2d-22-04:
+    needs: pr-check
+    if: needs.pr-check.outputs.skip != 'true'
     runs-on: ubuntu-22.04
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: installing preliminaries
       run: bash .github/workflows/dependencies-ubuntu-22.04.sh
     - name: configure (2d)
       run: ./configure --dim=2 --comp=g++
     - name: make
-      run: make
+      run: make -j"$(nproc)"
     - name: regression tests
       run: scripts/runtests.py --serial --no-coverage --dim=2 --benchmark=github  --timeout=200 --no-backspace --comp=g++
     - name: parallelism check
-      run: scripts/runtests.py tests/Unit/ --check-mpi --dim=2 --no-backspace --comp=g++
+      run: scripts/runtests.py tests/Unit/ --check-mpi --dim=2 --no-backspace --mpirun-flags="--oversubscribe" --comp=g++
     - name: create report
       if: always()
       run: python3 scripts/package_report.py --name test-2d-22-04
@@ -93,7 +140,7 @@ jobs:
     - name: upload report
       if: always()
       id: upload_report
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: test-2d-22-04
         path: test-2d-22-04
@@ -105,15 +152,17 @@ jobs:
         echo "[⬇️ Click here to download](${{ steps.upload_report.outputs.artifact-url }})" >> $GITHUB_STEP_SUMMARY
 
   test-2d-24-04:
+    needs: pr-check
+    if: needs.pr-check.outputs.skip != 'true'
     runs-on: ubuntu-24.04
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: installing preliminaries
       run: bash .github/workflows/dependencies-ubuntu-24.04.sh
     - name: configure (2d)
       run: ./configure --dim=2 --comp=g++
     - name: make
-      run: make
+      run: make -j"$(nproc)"
     - name: regression tests
       run: scripts/runtests.py --serial --no-coverage --dim=2 --benchmark=github  --timeout=200 --no-backspace --comp=g++
     - name: parallelism check
@@ -136,7 +185,7 @@ jobs:
     - name: upload report
       if: always()
       id: upload_report
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: test-2d-24-04
         path: test-2d-24-04
@@ -148,15 +197,17 @@ jobs:
         echo "[⬇️ Click here to download](${{ steps.upload_report.outputs.artifact-url }})" >> $GITHUB_STEP_SUMMARY
 
   test-3d-24-04:
+    needs: pr-check
+    if: needs.pr-check.outputs.skip != 'true'
     runs-on: ubuntu-24.04
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: installing preliminaries
       run: bash .github/workflows/dependencies-ubuntu-24.04.sh
     - name: configure
       run: ./configure --dim=3 --comp=g++
     - name: make
-      run: make
+      run: make -j"$(nproc)"
     - name: regression tests
       run: scripts/runtests.py --serial --no-coverage --dim=3 --benchmark=github  --timeout=200 --no-backspace --comp=g++
     - name: parallelism check
@@ -179,7 +230,7 @@ jobs:
     - name: upload report
       if: always()
       id: upload_report
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: test-3d-24-04
         path: test-3d-24-04
@@ -191,9 +242,11 @@ jobs:
         echo "[⬇️ Click here to download](${{ steps.upload_report.outputs.artifact-url }})" >> $GITHUB_STEP_SUMMARY
 
   test-2d-24-04-clang:
+    needs: pr-check
+    if: needs.pr-check.outputs.skip != 'true'
     runs-on: ubuntu-24.04
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: installing preliminaries
       run: bash .github/workflows/dependencies-ubuntu-24.04.sh
     - name: installing clang
@@ -201,7 +254,7 @@ jobs:
     - name: configure (2d)
       run: ./configure --dim=2 --comp=clang++ --perf
     - name: make
-      run: make
+      run: make -j"$(nproc)"
     - name: parallelism check
       run: scripts/runtests.py tests/Unit/ --check-mpi --dim=2 --comp=clang++ --no-backspace --mpirun-flags="--oversubscribe" --perf
     - name: regression tests
@@ -224,7 +277,7 @@ jobs:
     - name: upload report
       if: always()
       id: upload_report
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: test-2d-24-04-clang
         path: test-2d-24-04-clang
@@ -235,9 +288,11 @@ jobs:
         echo "" >> $GITHUB_STEP_SUMMARY
         echo "[⬇️ Click here to download](${{ steps.upload_report.outputs.artifact-url }})" >> $GITHUB_STEP_SUMMARY
   test-2d-24-04-clang-fft:
+    needs: pr-check
+    if: needs.pr-check.outputs.skip != 'true'
     runs-on: ubuntu-24.04
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: installing preliminaries
       run: bash .github/workflows/dependencies-ubuntu-24.04.sh
     - name: installing clang
@@ -247,7 +302,7 @@ jobs:
     - name: configure (2d)
       run: ./configure --dim=2 --comp=clang++ --fft
     - name: make
-      run: make
+      run: make -j"$(nproc)"
     - name: regression tests
       run: scripts/runtests.py --serial --no-coverage --comp=clang++  --timeout=200 --no-backspace --fft-only
     - name: create report
@@ -268,7 +323,7 @@ jobs:
     - name: upload report
       if: always()
       id: upload_report
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: test-2d-24-04-clang-fft
         path: test-2d-24-04-clang-fft

@@ -15,9 +15,11 @@ name: Coverage
 permissions:
   contents: read
 
+# Newer pushes cancel older runs, except on master/development: each of
+# their commits gets its own group so every one is tested.
 concurrency:
-  group: coverage-${{ github.ref }}
-  cancel-in-progress: false
+  group: ${{ github.workflow }}-${{ github.ref }}${{ (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/development') && format('-{0}', github.run_id) || '' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' && github.ref != 'refs/heads/development' }}
 
 jobs:
   test-coverage:
@@ -25,17 +27,17 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Install Dependencies
         run: bash .github/workflows/dependencies-ubuntu-24.04.sh
       - name: Configure (2D)
         run: ./configure --dim=2 --coverage --comp=g++
       - name: Build (2D)
-        run: make
+        run: make -j"$(nproc)"
       - name: Configure (3D)
         run: ./configure --dim=3 --coverage --comp=g++
       - name: Build (3D)
-        run: make
+        run: make -j"$(nproc)"
       - name: Regression Tests & Coverage (2D/3D)
         continue-on-error: true
         run: >
@@ -46,14 +48,14 @@ jobs:
         run: make cov-report
       - name: upload coverage report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: coverage-report
           path: ./cov
       - name: Generate Documentation
         run: make docs
       - name: Upload Documentation
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: documentation
           path: docs/build/html
@@ -75,7 +77,7 @@ jobs:
           HTML
       - name: Upload combined public site
         if: github.repository == 'solidsgroup/alamo-open' && github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
@@ -92,4 +94,4 @@ jobs:
     steps:
       - name: Deploy documentation and coverage together
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
